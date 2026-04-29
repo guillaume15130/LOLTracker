@@ -1,0 +1,13 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:conv="clr-namespace:LOLTracker.Converters">
+    <conv:BoolToVisibilityConverter x:Key="BoolToVisConverter"/>
+    <conv:InverseBoolToVisibilityConverter x:Key="InvBoolToVisConverter"/>
+    <conv:BoolToWinLoseConverter x:Key="WinLoseConv"/>
+    <conv:BoolToWinLoseColorConverter x:Key="WinLoseColorConv"/>
+    <conv:BoolToWinLoseBgConverter x:Key="WinLoseBgConv"/>
+    <conv:WinrateToColorConverter x:Key="WrColor"/>
+    <conv:KdaToColorConverter x:Key="KdaColor"/>
+    <conv:NullToVisibilityConverter x:Key="NullToVisConverter"/>
+    <conv:StringFormatConverter x:Key="StringFormatConverter"/>
+</ResourceDictionary>

@@ -1,0 +1,34 @@
+<Window x:Class="LOLTracker.Views.ApiKeyDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Configuration API Riot"
+        Width="480" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgDeep}"
+        ResizeMode="NoResize">
+
+    <StackPanel Margin="24">
+        <TextBlock Text="Clé API Riot Games" FontSize="18" FontWeight="Bold"
+                   Foreground="{StaticResource AccentGold}" Margin="0,0,0,4"/>
+        <TextBlock Foreground="{StaticResource TextSecondary}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,20">
+            Obtenez votre clé sur developer.riotgames.com
+            (Renouvellement toutes les 24h pour les clés de développement)
+        </TextBlock>
+
+        <TextBlock Text="Clé API" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,0,0,4"/>
+        <TextBox x:Name="TxtKey" Style="{StaticResource DarkTextBoxStyle}" Margin="0,0,0,12"
+                 Text="{Binding ApiKey, RelativeSource={RelativeSource AncestorType=Window}}"/>
+
+        <TextBlock Text="Région" Foreground="{StaticResource TextSecondary}" FontSize="12" Margin="0,0,0,4"/>
+        <ComboBox x:Name="CmbRegion" Style="{StaticResource DarkComboBoxStyle}" Margin="0,0,0,24"
+                  SelectedValue="{Binding Region, RelativeSource={RelativeSource AncestorType=Window}}"
+                  ItemsSource="{Binding Regions, RelativeSource={RelativeSource AncestorType=Window}}"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Annuler" Style="{StaticResource BaseButtonStyle}" Width="100"
+                    Click="OnCancel" Margin="0,0,12,0"/>
+            <Button Content="Sauvegarder" Style="{StaticResource GoldButtonStyle}" Width="120"
+                    Click="OnSave"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

@@ -1,0 +1,199 @@
+<Window x:Class="LOLTracker.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:LOLTracker.Views"
+        xmlns:conv="clr-namespace:LOLTracker.Converters"
+        Title="LoL Tracker" Height="780" Width="1280"
+        MinHeight="600" MinWidth="900"
+        Background="{StaticResource BgDeep}"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisConverter"/>
+        <conv:InverseBoolToVisibilityConverter x:Key="InvBoolToVisConverter"/>
+        <conv:NullToVisibilityConverter x:Key="NullToVisConverter"/>
+
+        <!-- Nav tab RadioButton style -->
+        <Style x:Key="NavTabStyle" TargetType="RadioButton">
+            <Setter Property="GroupName" Value="NavGroup"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource TextSecondary}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="18,10"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Border" Background="Transparent"
+                                BorderBrush="Transparent" BorderThickness="0,0,0,2"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource AccentGold}"/>
+                                <Setter Property="Foreground" Value="{StaticResource AccentGold}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Dark context menu -->
+        <Style x:Key="DarkContextMenu" TargetType="ContextMenu">
+            <Setter Property="Background" Value="{StaticResource BgCard}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Border}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+        </Style>
+
+        <Style x:Key="DarkMenuItemStyle" TargetType="MenuItem">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Style.Triggers>
+                <Trigger Property="IsHighlighted" Value="True">
+                    <Setter Property="Background" Value="{StaticResource BgHover}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="DarkSeparatorStyle" TargetType="Separator">
+            <Setter Property="Background" Value="{StaticResource Border}"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ===== HEADER ===== -->
+        <Border Grid.Row="0" Background="{StaticResource BgSurface}"
+                BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1">
+            <Grid Margin="16,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Logo -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="LoL" FontSize="22" FontWeight="Black" Foreground="{StaticResource AccentGold}"/>
+                    <TextBlock Text="Tracker" FontSize="22" FontWeight="Black"
+                               Foreground="{StaticResource TextPrimary}" Margin="4,0,0,0"/>
+                </StackPanel>
+
+                <!-- Nav tabs (only when player loaded) -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center"
+                            Visibility="{Binding IsPlayerLoaded, Converter={StaticResource BoolToVisConverter}}">
+                    <RadioButton x:Name="RbChamps" Content="Champions" IsChecked="True"
+                                 Style="{StaticResource NavTabStyle}" Click="OnNavClick" Tag="0"/>
+                    <RadioButton x:Name="RbGames" Content="Parties"
+                                 Style="{StaticResource NavTabStyle}" Click="OnNavClick" Tag="1"/>
+                    <RadioButton x:Name="RbStats" Content="Stats"
+                                 Style="{StaticResource NavTabStyle}" Click="OnNavClick" Tag="2"/>
+                    <RadioButton x:Name="RbSettings" Content="⚙ Paramètres"
+                                 Style="{StaticResource NavTabStyle}" Click="OnNavClick" Tag="3"/>
+                </StackPanel>
+
+                <!-- Right: Sync + Export + Player menu -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
+                            Visibility="{Binding IsPlayerLoaded, Converter={StaticResource BoolToVisConverter}}">
+                    <Button Content="⟳ Sync" Style="{StaticResource GoldButtonStyle}"
+                            Command="{Binding SyncCommand}" Margin="0,0,8,0"
+                            ToolTip="Synchroniser les nouvelles parties"/>
+                    <Button Content="📊 Excel" Style="{StaticResource BaseButtonStyle}"
+                            Command="{Binding ExportExcelCommand}" Margin="0,0,12,0"
+                            ToolTip="Exporter vers Excel"/>
+
+                    <!-- Player dropdown -->
+                    <Button x:Name="BtnPlayer" Style="{StaticResource BaseButtonStyle}"
+                            Padding="8,6" Click="OnPlayerMenuClick">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="28" Height="28">
+                                <Ellipse.Fill>
+                                    <ImageBrush ImageSource="{Binding CurrentPlayer.ProfileIconUrl}" Stretch="UniformToFill"/>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <StackPanel Margin="8,0,4,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding CurrentPlayer.Name}"
+                                           Foreground="{StaticResource TextPrimary}"
+                                           FontWeight="SemiBold" FontSize="13"/>
+                                <TextBlock Text="{Binding CurrentPlayer.Tag, StringFormat='#{0}'}"
+                                           Foreground="{StaticResource TextSecondary}" FontSize="11"/>
+                            </StackPanel>
+                            <TextBlock Text="▾" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Player context menu -->
+                    <Button.Resources>
+                        <ContextMenu x:Key="PlayerMenu" x:Shared="False">
+                            <ContextMenu.Style>
+                                <Style TargetType="ContextMenu">
+                                    <Setter Property="Background" Value="{StaticResource BgCard}"/>
+                                    <Setter Property="BorderBrush" Value="{StaticResource Border}"/>
+                                    <Setter Property="Foreground" Value="{StaticResource TextPrimary}"/>
+                                </Style>
+                            </ContextMenu.Style>
+                        </ContextMenu>
+                    </Button.Resources>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <Grid Grid.Row="1">
+            <!-- Search -->
+            <views:SearchView x:Name="ViewSearch" DataContext="{Binding SearchVM}"/>
+
+            <!-- Main container -->
+            <Grid x:Name="ViewMain" Visibility="Collapsed">
+                <views:ChampionsView x:Name="ViewChampions" DataContext="{Binding ChampionsVM}"/>
+                <views:GamesView x:Name="ViewGames" DataContext="{Binding GamesVM}" Visibility="Collapsed"/>
+                <views:StatsView x:Name="ViewStats" DataContext="{Binding StatsVM}" Visibility="Collapsed"/>
+                <views:SettingsView x:Name="ViewSettings" DataContext="{Binding SettingsVM}" Visibility="Collapsed"/>
+            </Grid>
+
+            <!-- Loading overlay -->
+            <Border x:Name="LoadingOverlay" Background="#CC000000" Visibility="Collapsed" Panel.ZIndex="100">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock x:Name="SpinnerText" Text="⟳" FontSize="48" Foreground="{StaticResource AccentGold}"
+                               HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                        <TextBlock.RenderTransform>
+                            <RotateTransform/>
+                        </TextBlock.RenderTransform>
+                    </TextBlock>
+                    <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource TextPrimary}"
+                               FontSize="15" Margin="0,16,0,0" HorizontalAlignment="Center"
+                               TextWrapping="Wrap" MaxWidth="400" TextAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ===== STATUS BAR ===== -->
+        <Border Grid.Row="2" Background="{StaticResource BgSurface}"
+                BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0" Padding="16,5">
+            <Grid>
+                <TextBlock Text="{Binding StatusMessage}"
+                           Foreground="{StaticResource TextSecondary}" FontSize="12" VerticalAlignment="Center"/>
+                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Foreground="{StaticResource TextSecondary}" FontSize="11">
+                        <Run Text="LoL Tracker  ·  "/>
+                        <Run Text="{Binding GamesData.Games.Count}"/>
+                        <Run Text=" parties"/>
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

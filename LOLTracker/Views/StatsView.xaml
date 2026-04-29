@@ -1,0 +1,76 @@
+<UserControl x:Class="LOLTracker.Views.StatsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16" MaxWidth="1100" HorizontalAlignment="Left">
+
+            <!-- Global KPIs -->
+            <UniformGrid Columns="4" Margin="0,0,0,16">
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,8,0">
+                    <StackPanel>
+                        <TextBlock Text="PARTIES" Style="{StaticResource StatLabelStyle}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding TotalGames}" Style="{StaticResource StatValueStyle}"
+                                   HorizontalAlignment="Center" Foreground="{StaticResource AccentGold}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardStyle}" Margin="4,0">
+                    <StackPanel>
+                        <TextBlock Text="WINRATE" Style="{StaticResource StatLabelStyle}" HorizontalAlignment="Center"/>
+                        <TextBlock Style="{StaticResource StatValueStyle}" HorizontalAlignment="Center">
+                            <Run Text="{Binding Winrate}"/><Run Text="%"/>
+                        </TextBlock>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Foreground="{StaticResource WinBrush}" FontSize="12">
+                                <Run Text="{Binding TotalWins}"/><Run Text="W"/>
+                            </TextBlock>
+                            <TextBlock Text=" / " Foreground="{StaticResource TextSecondary}" FontSize="12"/>
+                            <TextBlock Foreground="{StaticResource LoseBrush}" FontSize="12">
+                                <Run Text="{Binding TotalLosses}"/><Run Text="L"/>
+                            </TextBlock>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardStyle}" Margin="4,0">
+                    <StackPanel>
+                        <TextBlock Text="KDA MOYEN" Style="{StaticResource StatLabelStyle}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding AvgKda}" Style="{StaticResource StatValueStyle}"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource CardStyle}" Margin="8,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="TEMPS TOTAL" Style="{StaticResource StatLabelStyle}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding TotalTimePlayed}" Style="{StaticResource StatValueStyle}"
+                                   HorizontalAlignment="Center" FontSize="18"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Winrate Chart -->
+            <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16" Padding="16">
+                <StackPanel>
+                    <TextBlock Text="Winrate glissant (20 parties)" Foreground="{StaticResource AccentGold}"
+                               FontSize="14" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                    <lvc:CartesianChart Series="{Binding WinrateSeries}"
+                                       XAxes="{Binding WinrateXAxes}"
+                                       Height="220"
+                                       Background="Transparent"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Top Champions Chart -->
+            <Border Style="{StaticResource CardStyle}" Padding="16">
+                <StackPanel>
+                    <TextBlock Text="Top Champions" Foreground="{StaticResource AccentGold}"
+                               FontSize="14" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                    <lvc:CartesianChart Series="{Binding TopChampSeries}"
+                                       XAxes="{Binding TopChampXAxes}"
+                                       Height="220"
+                                       Background="Transparent"/>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

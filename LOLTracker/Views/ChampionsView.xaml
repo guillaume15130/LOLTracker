@@ -1,0 +1,122 @@
+<UserControl x:Class="LOLTracker.Views.ChampionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:LOLTracker.Converters">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0" Background="{StaticResource BgCard}"
+                BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1"
+                Padding="20,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="Champion" Style="{StaticResource StatLabelStyle}"
+                           FontSize="12" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Content="Games" Width="80"
+                        Style="{StaticResource BaseButtonStyle}" FontSize="12"
+                        Command="{Binding SortCommand}" CommandParameter="Games"/>
+                <Button Grid.Column="2" Content="Winrate" Width="80"
+                        Style="{StaticResource BaseButtonStyle}" FontSize="12"
+                        Command="{Binding SortCommand}" CommandParameter="Winrate"/>
+                <Button Grid.Column="3" Content="KDA" Width="70"
+                        Style="{StaticResource BaseButtonStyle}" FontSize="12"
+                        Command="{Binding SortCommand}" CommandParameter="KDA"/>
+                <Button Grid.Column="4" Content="Temps" Width="80"
+                        Style="{StaticResource BaseButtonStyle}" FontSize="12"
+                        Command="{Binding SortCommand}" CommandParameter="TotalTimePlayed"/>
+            </Grid>
+        </Border>
+
+        <!-- Champion Grid -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Champions}" Margin="16">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardStyle}" Width="160" Margin="6"
+                                Padding="12">
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource CardStyle}">
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource BgHover}"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel>
+                                <!-- Champion Icon -->
+                                <Border CornerRadius="50" Width="64" Height="64"
+                                        HorizontalAlignment="Center" Margin="0,0,0,8"
+                                        BorderBrush="{StaticResource Border}" BorderThickness="2">
+                                    <Border.Background>
+                                        <ImageBrush ImageSource="{Binding IconUrl}" Stretch="UniformToFill"/>
+                                    </Border.Background>
+                                </Border>
+
+                                <!-- Name -->
+                                <TextBlock Text="{Binding ChampionName}" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextPrimary}"
+                                           HorizontalAlignment="Center" TextWrapping="Wrap"
+                                           TextAlignment="Center" Margin="0,0,0,6"/>
+
+                                <!-- Games -->
+                                <TextBlock HorizontalAlignment="Center"
+                                           Foreground="{StaticResource TextSecondary}" FontSize="12">
+                                    <Run Text="{Binding Games}"/>
+                                    <Run Text=" parties"/>
+                                </TextBlock>
+
+                                <!-- Winrate -->
+                                <TextBlock HorizontalAlignment="Center" FontWeight="Bold" FontSize="16"
+                                           Foreground="{Binding Winrate, Converter={StaticResource WrColor}}"
+                                           Margin="0,4,0,2">
+                                    <Run Text="{Binding Winrate}"/><Run Text="%"/>
+                                </TextBlock>
+
+                                <!-- W/L -->
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <TextBlock Foreground="{StaticResource WinBrush}" FontSize="11">
+                                        <Run Text="{Binding Wins}"/><Run Text="W"/>
+                                    </TextBlock>
+                                    <TextBlock Text=" / " Foreground="{StaticResource TextSecondary}" FontSize="11"/>
+                                    <TextBlock Foreground="{StaticResource LoseBrush}" FontSize="11">
+                                        <Run Text="{Binding Losses}"/><Run Text="L"/>
+                                    </TextBlock>
+                                </StackPanel>
+
+                                <!-- KDA -->
+                                <TextBlock HorizontalAlignment="Center"
+                                           Foreground="{Binding KDA, Converter={StaticResource KdaColor}}"
+                                           FontSize="13" Margin="0,4,0,0">
+                                    <Run Text="{Binding KDA}"/><Run Text=" KDA"/>
+                                </TextBlock>
+
+                                <!-- Time Played -->
+                                <TextBlock Text="{Binding TotalTimePlayed}"
+                                           HorizontalAlignment="Center"
+                                           Foreground="{StaticResource TextSecondary}" FontSize="11"/>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
